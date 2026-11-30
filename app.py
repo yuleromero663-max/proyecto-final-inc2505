@@ -1,4 +1,4 @@
-""Proyecto final INC-2505: análisis integral de parcelas agrícolas (datos simulados)."""
+""Proyecto final INC-2505: análisis integral de parcelas agrícolas (datos simulados).""
 from __future__ import annotations
 
 import numpy as np
