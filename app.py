@@ -179,28 +179,25 @@ with t1:
                  rendimiento_promedio_t_ha=("rendimiento_t_ha", "mean"))
             .round(2))
         st.dataframe(resumen_privado, use_container_width=True, hide_index=True)
-    with st.expander("📄 Aviso de privacidad del proyecto y condiciones para datos reales"):
-        st.markdown("""
-        **Responsable del ejercicio:** proyecto académico INC-2505.
-
-        **Finalidad:** demostrar técnicas de exploración, limpieza, inferencia, agrupamiento y visualización.
-
-        **Origen y alcance:** todos los registros se generan localmente en el código con una semilla fija; son datos sintéticos.
-        El registro opcional solicita solo nombres y lugares inventados para demostración. No se deben introducir datos reales; los registros del formulario se mantienen solo durante la sesión y no se exportan.
-
-        **Minimización:** el panel muestra resúmenes por defecto, evita publicar identificadores en el CSV y
-        limita las exportaciones a estadísticas agregadas.
-
-        **Si se emplearan datos reales:** se necesitaría definir responsable y finalidades específicas,
-        proporcionar el aviso de privacidad aplicable, justificar el tratamiento de datos,
-        obtener las autorizaciones que correspondan, implementar controles de acceso y seguridad,
-        y evaluar el riesgo de reidentificación.
-
-        **Importante:** esta vista es educativa. Las opciones de visualización no son un control de seguridad
-        para archivos confidenciales. La plataforma de alojamiento puede gestionar información técnica
-        bajo sus políticas de servicio.
-        """)
-
+        with st.expander("📄 Aviso de privacidad del proyecto y condiciones para datos reales"):
+        st.markdown(
+            "**Responsable del ejercicio:** Proyecto académico INC-2505.\n\n"
+            "**Finalidad:** Demostrar técnicas de exploración, limpieza, "
+            "inferencia, agrupamiento y visualización de datos.\n\n"
+            "**Origen de los datos:** Los registros agrícolas son simulados "
+            "y se generan mediante Python.\n\n"
+            "**Registro simulado:** Los nombres y las ubicaciones deben "
+            "ser ficticios. No se deben ingresar datos personales reales.\n\n"
+            "**Privacidad:** El dashboard presenta estadísticas agrupadas "
+            "por defecto y evita incluir identificadores individuales "
+            "en las exportaciones públicas.\n\n"
+            "**Almacenamiento:** Los registros introducidos en el "
+            "formulario permanecen únicamente durante la sesión.\n\n"
+            "**Uso de datos reales:** Requeriría un aviso de privacidad "
+            "aplicable, controles de acceso y medidas de seguridad.\n\n"
+            "**Nota:** Esta es una demostración académica y no un "
+            "sistema de protección de información confidencial."
+        )
 with t2:
     st.subheader("Exploración descriptiva, IQR y comparaciones")
     variable = st.selectbox("Variable a explorar", ["riego_m3_ha","fertilizante_kg_ha","rendimiento_t_ha"])
