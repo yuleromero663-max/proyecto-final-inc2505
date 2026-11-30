@@ -179,7 +179,7 @@ with t1:
                  rendimiento_promedio_t_ha=("rendimiento_t_ha", "mean"))
             .round(2))
         st.dataframe(resumen_privado, use_container_width=True, hide_index=True)
-        with st.expander("📄 Aviso de privacidad del proyecto y condiciones para datos reales"):
+    with st.expander("📄 Aviso de privacidad del proyecto y condiciones para datos reales"):
         st.markdown(
             "**Responsable del ejercicio:** Proyecto académico INC-2505.\n\n"
             "**Finalidad:** Demostrar técnicas de exploración, limpieza, "
