@@ -117,11 +117,11 @@ st.caption("Proyecto final INC-2505 · Unidades 1–6 · Datos simulados, NO med
 st.markdown("**Pregunta de decisión:** ¿cómo priorizar acciones de riego y fertilización, y qué evidencia existe sobre el rendimiento del bioestimulante B?")
 
 st.sidebar.header("🔐 Privacidad")
-st.sidebar.success("Vista protegida: resumen por grupos")
+st.sidebar.success("Vista del directorio: datos parcialmente ocultos")
 mostrar_detalle_demo = st.sidebar.checkbox(
-    "Mostrar registros individuales",
+    "Mostrar registros individuales del análisis",
     value=False,
-    help="Solo para explicar el ejercicio. No utilices esta opción como mecanismo de seguridad para datos reales.",
+    help="Solo controla la vista de datos agrícolas simulados en U1. El directorio se presenta siempre enmascarado.",
 )
 with st.sidebar.expander("Aviso de privacidad y uso de datos"):
     st.markdown(
@@ -291,65 +291,114 @@ with t6:
 st.caption("Fuente: simulación propia NumPy (semilla 42). Análisis didáctico · No sustituye estudios de campo.")
 
 
+
+def ocultar_nombre(nombre: str) -> str:
+    """Presentación parcial para registros exclusivamente simulados."""
+    partes = nombre.strip().split()
+    if not partes:
+        return "***"
+    primero = partes[0][:3] + ("*" * max(1, len(partes[0]) - 3))
+    if len(partes) == 1:
+        return primero
+    return primero + " " + " ".join(p[0] + "*" * max(3, len(p) - 1) for p in partes[1:])
+
+
+def ocultar_localidad(localidad: str) -> str:
+    partes = localidad.strip().split()
+    if not partes:
+        return "***"
+    if len(partes) == 1:
+        return partes[0][:3] + "*" * max(3, len(partes[0]) - 3)
+    return partes[0] + " " + " ".join(p[0] + "*" * max(3, len(p) - 1) for p in partes[1:])
+
+
+def ocultar_zona(zona: str) -> str:
+    valor = zona.replace("Zona ", "").strip()
+    return "***" + valor[-1:] if valor else "***"
+
+
 with t7:
     st.subheader("🔐 Registro de responsables y ubicaciones")
-    st.write("Selecciona una de las seis parcelas de demostración y registra el nombre de su responsable y su ubicación.")
-    st.caption("Ejercicio académico con datos simulados. No ingreses nombres ni ubicaciones de personas reales.")
+    st.write(
+        "Directorio de las **seis parcelas de demostración**. "
+        "Los nombres, localidades y zonas se presentan parcialmente ocultos en la tabla."
+    )
+    st.caption(
+        "Ejercicio académico: utiliza solo información inventada. "
+        "Ocultar caracteres no equivale a anonimización irreversible ni protege datos personales reales."
+    )
 
-    # Los registros de esta demostración pertenecen solamente a la sesión actual.
+    ejemplos = [
+        (1, "Ana Solís", "Villa Arroyo", "Zona Norte"),
+        (2, "Luis Prado", "Campo Verde", "Zona Sur"),
+        (3, "Sofía Robles", "Pueblo Encino", "Zona Norte"),
+        (4, "Pedro Montes", "Loma Clara", "Zona Poniente"),
+        (5, "Elena Ríos", "Monte Dorado", "Zona Centro"),
+        (6, "Carlos Mendoza", "Valle Verde", "Zona Sur"),
+    ]
     if "directorio_seis_parcelas" not in st.session_state:
-        st.session_state["directorio_seis_parcelas"] = {}
+        st.session_state["directorio_seis_parcelas"] = {
+            n: {"Parcela": n, "Responsable": nombre, "Localidad": localidad, "Zona": zona}
+            for n, nombre, localidad, zona in ejemplos
+        }
 
-    parcela_elegida = st.selectbox("Seleccionar parcela", options=list(range(1, 7)), index=0)
+    st.markdown("#### Agregar o actualizar un registro")
+    parcela_elegida = st.selectbox("Número de parcela", options=list(range(1, 7)), index=0, key="parcela_registro")
+    registro_actual = st.session_state["directorio_seis_parcelas"].get(parcela_elegida, {})
+    with st.form("form_directorio_enmascarado"):
+        izquierda, derecha = st.columns(2)
+        with izquierda:
+            nombre = st.text_input("Nombre del responsable", value=registro_actual.get("Responsable", ""), max_chars=80)
+        with derecha:
+            localidad = st.text_input("Localidad", value=registro_actual.get("Localidad", ""), max_chars=80)
+        zonas = ["Zona Norte", "Zona Sur", "Zona Oriente", "Zona Poniente", "Zona Centro"]
+        zona_previa = registro_actual.get("Zona", "Zona Norte")
+        zona = st.selectbox("Zona", zonas, index=zonas.index(zona_previa) if zona_previa in zonas else 0)
+        guardar = st.form_submit_button("Guardar registro", type="primary")
 
-    @st.dialog("Registrar datos de la parcela")
-    def pedir_datos_parcela(numero):
-        actual = st.session_state["directorio_seis_parcelas"].get(numero, {})
-        st.write(f"Estás registrando la **parcela {numero}**.")
-        with st.form(f"formulario_parcela_{numero}"):
-            nombre = st.text_input("¿Cuál es el nombre del responsable?", value=actual.get("nombre", ""), max_chars=80)
-            localidad = st.text_input("¿En qué localidad se encuentra?", value=actual.get("localidad", ""), max_chars=80)
-            zonas = ["Zona Norte", "Zona Sur", "Zona Oriente", "Zona Poniente", "Zona Centro"]
-            zona_previa = actual.get("zona", "Zona Norte")
-            zona = st.selectbox("Zona", zonas, index=zonas.index(zona_previa) if zona_previa in zonas else 0)
-            guardar = st.form_submit_button("Guardar datos", type="primary")
-        if guardar:
-            if not nombre.strip() or not localidad.strip():
-                st.error("Escribe el nombre y la localidad para continuar.")
-            else:
-                st.session_state["directorio_seis_parcelas"][numero] = {
-                    "Parcela": numero,
-                    "Responsable": nombre.strip(),
-                    "Localidad": localidad.strip(),
-                    "Zona": zona,
-                }
-                st.session_state["confirmacion_registro"] = (
-                    f"Parcela {numero}: {nombre.strip()} — {localidad.strip()} ({zona})."
-                )
-                st.rerun()
-
-    if st.button("Ingresar o actualizar datos", type="primary"):
-        pedir_datos_parcela(parcela_elegida)
-
-    if "confirmacion_registro" in st.session_state:
-        st.success("Registro guardado en esta sesión. " + st.session_state["confirmacion_registro"])
-
-    st.markdown("#### Consulta de registros")
-    registros = st.session_state["directorio_seis_parcelas"]
-    st.write(f"Parcelas registradas en esta sesión: **{len(registros)} de 6**.")
-    if mostrar_detalle_demo:
-        if registros:
-            st.dataframe(pd.DataFrame([registros[n] for n in sorted(registros)]),
-                         hide_index=True, width="stretch")
+    if guardar:
+        if not nombre.strip() or not localidad.strip():
+            st.error("Escribe el nombre del responsable y la localidad.")
         else:
-            st.info("Todavía no hay parcelas registradas. Selecciona una y utiliza el botón de arriba.")
-    else:
-        st.info("Los nombres y ubicaciones están ocultos en esta vista. Activa 'Mostrar registros individuales' para verlos.")
+            st.session_state["directorio_seis_parcelas"][parcela_elegida] = {
+                "Parcela": parcela_elegida,
+                "Responsable": nombre.strip(),
+                "Localidad": localidad.strip(),
+                "Zona": zona,
+            }
+            st.success(f"Registro de la parcela {parcela_elegida} actualizado en esta sesión.")
 
-    if st.button("Vaciar registros de esta sesión"):
-        st.session_state["directorio_seis_parcelas"] = {}
-        st.session_state.pop("confirmacion_registro", None)
+    st.markdown("#### Directorio con datos parcialmente ocultos")
+    registros = st.session_state["directorio_seis_parcelas"]
+    st.write(f"Parcelas con registro en esta sesión: **{len(registros)} de 6**.")
+    filas_visibles = [
+        {
+            "Parcela": n,
+            "Responsable": ocultar_nombre(registros[n]["Responsable"]),
+            "Localidad": ocultar_localidad(registros[n]["Localidad"]),
+            "Zona": ocultar_zona(registros[n]["Zona"]),
+        }
+        for n in sorted(registros)
+    ]
+    st.dataframe(pd.DataFrame(filas_visibles), hide_index=True, width="stretch")
+    st.caption(
+        "La tabla y sus opciones de copia o descarga contienen solo los valores enmascarados. "
+        "El formulario de edición sí muestra el dato completo a quien lo utiliza. "
+        "En una aplicación real se requerirían autenticación y permisos de acceso."
+    )
+
+    if st.button("Restablecer los seis ejemplos", type="secondary"):
+        st.session_state["directorio_seis_parcelas"] = {
+            n: {"Parcela": n, "Responsable": nom, "Localidad": loc, "Zona": zon}
+            for n, nom, loc, zon in ejemplos
+        }
         st.rerun()
 
-    st.caption("Los registros no se guardan en una base de datos ni se agregan a los CSV del análisis. "
-               "Este control de visibilidad no reemplaza la autenticación ni protege datos personales reales.")
+    with st.expander("¿Cómo se protege la privacidad en este ejercicio?"):
+        st.write(
+            "Los valores presentados están parcialmente ocultos para una demostración visual. "
+            "Los datos originales de este directorio de ejemplo se conservan temporalmente "
+            "en la sesión del visitante y no se añaden al CSV de estadísticas. "
+            "No se deben capturar nombres ni lugares de personas reales: "
+            "este ejemplo no es un control de seguridad ni una anonimización completa."
+        )
